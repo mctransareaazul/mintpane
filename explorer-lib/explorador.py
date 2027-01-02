@@ -26,6 +26,21 @@ from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk, Pango
 
 import arquivos
 
+_i18n_dirs = (
+    os.environ.get("WIN11_LIB"),
+    os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "settings-lib")),
+    os.path.expanduser("~/.local/share/win11-settings"),
+)
+for _d in _i18n_dirs:
+    if _d and os.path.isfile(os.path.join(_d, "i18n.py")) and _d not in sys.path:
+        sys.path.insert(0, _d)
+        break
+try:
+    from i18n import t as _t
+except ImportError:
+    def _t(texto):
+        return texto
+
 # --- Constantes e URIs virtuais ---
 URI_INICIO = "inicio:///"
 URI_COMPUTADOR = "computer:///"
@@ -184,21 +199,21 @@ def _normalizar_uri(alvo: str | None) -> str:
 
 def _nome_uri(uri: str) -> str:
     if uri == URI_INICIO:
-        return "Início"
+        return _t("Início")
     if uri == URI_COMPUTADOR:
-        return "Este Computador"
+        return _t("Este Computador")
     if uri == URI_DISCO_C:
-        return "Disco Local (C:)"
+        return _t("Disco Local (C:)")
     if uri == URI_LIXEIRA:
-        return "Lixeira"
+        return _t("Lixeira")
     if uri == URI_REDE:
-        return "Rede"
+        return _t("Rede")
     gf = Gio.File.new_for_uri(uri)
     path = gf.get_path()
     if path == "/":
         return "Windows"
     if path == "/home":
-        return "Usuários"
+        return _t("Usuários")
     if path:
         return os.path.basename(path.rstrip("/")) or path
     nome = gf.get_basename()
@@ -1577,16 +1592,16 @@ class JanelaExplorador(Gtk.Window):
             idx = row.get_index()
             self._lateral_destinos[idx] = {"uri": uri, "disco": disco}
 
-        add_item("Início", "go-home-symbolic", URI_INICIO)
+        add_item(_t("Início"), "go-home-symbolic", URI_INICIO)
         for nome, icone, cam in _pastas_padrao():
             add_item(nome, f"{icone}-symbolic", Gio.File.new_for_path(cam).get_uri())
 
-        add_item("Este Computador", "computer-symbolic", URI_COMPUTADOR)
+        add_item(_t("Este Computador"), "computer-symbolic", URI_COMPUTADOR)
         for d in discos:
             add_item(d["nome"], d["icone"], d["uri"], disco=d, indent=True)
 
-        add_item("Rede", "network-workgroup-symbolic", URI_REDE)
-        add_item("Lixeira", "user-trash-symbolic", URI_LIXEIRA)
+        add_item(_t("Rede"), "network-workgroup-symbolic", URI_REDE)
+        add_item(_t("Lixeira"), "user-trash-symbolic", URI_LIXEIRA)
 
         self._lateral_lista.show_all()
         self._sincronizar_lateral_selecao()

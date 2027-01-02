@@ -18,6 +18,11 @@ import ui
 import remover_app
 import tarefa_longa
 import win11_backend as bk
+try:
+    from i18n import t as _t
+except ImportError:
+    def _t(texto):
+        return texto
 
 
 CSS = b"""
@@ -301,7 +306,7 @@ def _subpage_parent_for(modulo, chave):
 
 class Win11SettingsApp(Gtk.Window):
     def __init__(self, initial_target=None):
-        super().__init__(title="Configurações")
+        super().__init__(title=_t("Configurações"))
         self.set_default_size(980, 640)
         self.set_position(Gtk.WindowPosition.CENTER)
         self.set_icon_name("preferences-system")
@@ -357,7 +362,7 @@ class Win11SettingsApp(Gtk.Window):
         uname = os.environ.get("USER", "Usuário").capitalize()
         ul = Gtk.Label(label=uname, xalign=0)
         ul.get_style_context().add_class("card-title")
-        us = Gtk.Label(label="Conta Local", xalign=0)
+        us = Gtk.Label(label=_t("Conta Local"), xalign=0)
         us.get_style_context().add_class("card-subtitle")
         ptxt.pack_start(ul, False, False, 0)
         ptxt.pack_start(us, False, False, 0)
@@ -367,7 +372,7 @@ class Win11SettingsApp(Gtk.Window):
 
         self.nav_search = Gtk.SearchEntry()
         self.nav_search.get_style_context().add_class("sidebar-search")
-        self.nav_search.set_placeholder_text("Localizar uma configuração")
+        self.nav_search.set_placeholder_text(_t("Localizar uma configuração"))
         self.nav_search.connect("search-changed", self._on_nav_search_changed)
         sidebar.pack_start(self.nav_search, False, False, 2)
 
@@ -378,7 +383,8 @@ class Win11SettingsApp(Gtk.Window):
             row = Gtk.ListBoxRow()
             row.is_subpage = False
             row.idx = idx
-            row.search_text = f"{label} {keywords}".lower()
+            disp_label = _t(label)
+            row.search_text = f"{label} {disp_label} {keywords}".lower()
             hb = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
             hb.set_margin_start(4)
             hb.set_margin_end(8)
@@ -393,7 +399,7 @@ class Win11SettingsApp(Gtk.Window):
 
             ic = Gtk.Image.new_from_icon_name(icon, Gtk.IconSize.MENU)
             ic.set_pixel_size(18)
-            lb = Gtk.Label(label=label, xalign=0)
+            lb = Gtk.Label(label=disp_label, xalign=0)
             lb.set_ellipsize(Pango.EllipsizeMode.END)
             hb.pack_start(ic, False, False, 0)
             hb.pack_start(lb, True, True, 0)
@@ -407,7 +413,9 @@ class Win11SettingsApp(Gtk.Window):
             row.modulo = modulo
             row.chave = chave
             row.parent_label = parent_label
-            row.search_text = f"{title} {parent_label} {keywords}".lower()
+            disp_title = _t(title)
+            disp_parent = _t(parent_label)
+            row.search_text = f"{title} {disp_title} {parent_label} {disp_parent} {keywords}".lower()
             hb = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
             hb.set_margin_start(14)
             hb.set_margin_end(8)
@@ -417,9 +425,9 @@ class Win11SettingsApp(Gtk.Window):
             ic = Gtk.Image.new_from_icon_name(icon, Gtk.IconSize.MENU)
             ic.set_pixel_size(16)
             tb = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
-            tl = Gtk.Label(label=title, xalign=0)
+            tl = Gtk.Label(label=disp_title, xalign=0)
             tl.set_ellipsize(Pango.EllipsizeMode.END)
-            pl = Gtk.Label(label=parent_label, xalign=0)
+            pl = Gtk.Label(label=disp_parent, xalign=0)
             pl.get_style_context().add_class("subpage-parent-hint")
             pl.set_ellipsize(Pango.EllipsizeMode.END)
             tb.pack_start(tl, False, False, 0)
@@ -575,9 +583,9 @@ class Win11SettingsApp(Gtk.Window):
     def clear_page(self, title, subtitle):
         self._current_subpage = None
         token = self._reset_page_box()
-        tl = Gtk.Label(label=title, xalign=0)
+        tl = Gtk.Label(label=_t(title), xalign=0)
         tl.get_style_context().add_class("page-title")
-        sl = Gtk.Label(label=subtitle, xalign=0)
+        sl = Gtk.Label(label=_t(subtitle), xalign=0)
         sl.get_style_context().add_class("page-subtitle")
         sl.set_margin_bottom(6)
         self.page_box.pack_start(tl, False, False, 0)
@@ -591,13 +599,13 @@ class Win11SettingsApp(Gtk.Window):
         back_btn = Gtk.Button()
         back_btn.get_style_context().add_class("back-btn")
         back_btn.set_relief(Gtk.ReliefStyle.NONE)
-        back_btn.set_tooltip_text("Voltar (Alt+Esquerda)")
+        back_btn.set_tooltip_text(_t("Voltar (Alt+Esquerda)"))
         back_img = Gtk.Image.new_from_icon_name("go-previous-symbolic", Gtk.IconSize.MENU)
         back_btn.add(back_img)
         back_btn.connect("clicked", lambda *_: self._go_back())
         bar.pack_start(back_btn, False, False, 0)
 
-        parent_btn = Gtk.Button(label=parent_label)
+        parent_btn = Gtk.Button(label=_t(parent_label))
         parent_btn.get_style_context().add_class("breadcrumb-btn")
         parent_btn.set_relief(Gtk.ReliefStyle.NONE)
         parent_btn.connect("clicked", lambda *_: self.select_page_by_name(parent_label))
@@ -607,7 +615,7 @@ class Win11SettingsApp(Gtk.Window):
         sep.get_style_context().add_class("breadcrumb-sep")
         bar.pack_start(sep, False, False, 0)
 
-        cur_lbl = Gtk.Label(label=current_title, xalign=0)
+        cur_lbl = Gtk.Label(label=_t(current_title), xalign=0)
         cur_lbl.get_style_context().add_class("breadcrumb-current")
         cur_lbl.set_ellipsize(Pango.EllipsizeMode.END)
         bar.pack_start(cur_lbl, True, True, 0)
@@ -731,8 +739,8 @@ class Win11SettingsApp(Gtk.Window):
 
     def _sub_card(self, title, subtitle, icon, modulo, chave):
         return ui.make_card(
-            title,
-            subtitle,
+            _t(title),
+            _t(subtitle),
             icon,
             on_click=lambda *_: self.open_subpage(modulo, chave),
         )
@@ -744,7 +752,7 @@ class Win11SettingsApp(Gtk.Window):
         quick_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         self.page_box.pack_start(quick_box, False, False, 0)
 
-        self.page_box.pack_start(ui.section("Configurações do sistema"), False, False, 0)
+        self.page_box.pack_start(ui.section(_t("Configurações do sistema")), False, False, 0)
         cards = [
             ("Tela", "Monitores, brilho, escala e resolução", "video-display", "pg_sistema", "tela"),
             ("Som", "Volume, dispositivos de saída e microfone", "audio-volume-high", "pg_sistema", "som"),
@@ -758,8 +766,8 @@ class Win11SettingsApp(Gtk.Window):
 
         self.page_box.pack_start(
             ui.make_card(
-                "Solução de problemas",
-                "Abrir o Gerenciador de Tarefas para ver processos e uso de memória",
+                _t("Solução de problemas"),
+                _t("Abrir o Gerenciador de Tarefas para ver processos e uso de memória"),
                 "utilities-system-monitor",
                 on_click=lambda *_: self.launch([os.path.expanduser("~/.local/bin/win11-tarefas")]),
             ),
@@ -777,8 +785,8 @@ class Win11SettingsApp(Gtk.Window):
         )
         self.page_box.pack_start(
             ui.make_card(
-                "Sobre",
-                "Especificações do dispositivo e informações do sistema",
+                _t("Sobre"),
+                _t("Especificações do dispositivo e informações do sistema"),
                 "dialog-information",
                 on_click=lambda *_: self.select_page_by_name("Sobre"),
             ),
@@ -796,8 +804,8 @@ class Win11SettingsApp(Gtk.Window):
             vol, muted, bl = res
             quick_box.pack_start(
                 ui.slider_row(
-                    "Volume rápido",
-                    "Silenciado" if muted else "Ajuste o volume principal",
+                    _t("Volume rápido"),
+                    _t("Silenciado") if muted else _t("Ajuste o volume principal"),
                     "multimedia-volume-control",
                     vol,
                     0,
@@ -811,8 +819,8 @@ class Win11SettingsApp(Gtk.Window):
                 pct, _cur, _mx = bl
                 quick_box.pack_start(
                     ui.slider_row(
-                        "Brilho da tela",
-                        "Ajuste rápido do brilho do monitor",
+                        _t("Brilho da tela"),
+                        _t("Ajuste rápido do brilho do monitor"),
                         "display-brightness",
                         max(5, pct),
                         5,

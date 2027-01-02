@@ -12,6 +12,21 @@ import os
 import signal
 import sys
 
+_i18n_dirs = (
+    os.environ.get("WIN11_LIB"),
+    os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "settings-lib")),
+    os.path.expanduser("~/.local/share/win11-settings"),
+)
+for _d in _i18n_dirs:
+    if _d and os.path.isfile(os.path.join(_d, "i18n.py")) and _d not in sys.path:
+        sys.path.insert(0, _d)
+        break
+try:
+    from i18n import t as _t
+except ImportError:
+    def _t(texto):
+        return texto
+
 
 BENCH_MODE = "--bench" in sys.argv[1:]
 BENCH_RESIDENT_MODE = "--bench-residente" in sys.argv[1:]
@@ -884,7 +899,7 @@ def _create_start_menu_window(key_checker: _X11KeyChecker | None = None):
             self._search_entry = Gtk.SearchEntry()
             self._search_entry.set_name("start-search")
             self._search_entry.set_placeholder_text(
-                "Pesquisar aplicativos, configurações e documentos"
+                _t("Pesquisar aplicativos, configurações e documentos")
             )
             self._search_entry.connect("changed", self._on_search_changed)
             self._search_entry.connect("activate", self._on_search_activate)
@@ -901,12 +916,12 @@ def _create_start_menu_window(key_checker: _X11KeyChecker | None = None):
 
             # Cabecalho Fixados
             pin_header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-            pin_title = Gtk.Label(label="Fixados")
+            pin_title = Gtk.Label(label=_t("Fixados"))
             pin_title.set_xalign(0.0)
             pin_title.get_style_context().add_class("section-title")
             pin_header.pack_start(pin_title, True, True, 0)
 
-            all_btn = Gtk.Button(label="Todos os aplicativos  >")
+            all_btn = Gtk.Button(label=_t("Todos os aplicativos  >"))
             all_btn.get_style_context().add_class("nav-btn")
             all_btn.set_can_focus(False)
             all_btn.connect("clicked", lambda *_: self._show_all_apps())
@@ -926,7 +941,7 @@ def _create_start_menu_window(key_checker: _X11KeyChecker | None = None):
             # Cabecalho Recomendados
             rec_header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
             rec_header.set_margin_top(4)
-            rec_title = self._rec_title = Gtk.Label(label="Recomendados")
+            rec_title = self._rec_title = Gtk.Label(label=_t("Recomendados"))
             rec_title.set_xalign(0.0)
             rec_title.get_style_context().add_class("section-title")
             rec_header.pack_start(rec_title, True, True, 0)
@@ -944,12 +959,12 @@ def _create_start_menu_window(key_checker: _X11KeyChecker | None = None):
             self._stack.add_named(self._all_page, "all")
 
             all_header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-            all_title = Gtk.Label(label="Todos os aplicativos")
+            all_title = Gtk.Label(label=_t("Todos os aplicativos"))
             all_title.set_xalign(0.0)
             all_title.get_style_context().add_class("section-title")
             all_header.pack_start(all_title, True, True, 0)
 
-            back_btn = Gtk.Button(label="<  Voltar")
+            back_btn = Gtk.Button(label=_t("<  Voltar"))
             back_btn.get_style_context().add_class("nav-btn")
             back_btn.set_can_focus(False)
             back_btn.connect("clicked", lambda *_: self._stack.set_visible_child_name("home"))
@@ -966,7 +981,7 @@ def _create_start_menu_window(key_checker: _X11KeyChecker | None = None):
             self._search_page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
             self._stack.add_named(self._search_page, "search")
 
-            res_title = Gtk.Label(label="Melhores resultados")
+            res_title = Gtk.Label(label=_t("Melhores resultados"))
             res_title.set_xalign(0.0)
             res_title.get_style_context().add_class("section-title")
             self._search_page.pack_start(res_title, False, False, 0)
@@ -998,7 +1013,7 @@ def _create_start_menu_window(key_checker: _X11KeyChecker | None = None):
 
             power_btn = Gtk.Button()
             power_btn.get_style_context().add_class("power-btn")
-            power_btn.set_tooltip_text("Energia")
+            power_btn.set_tooltip_text(_t("Energia"))
             power_btn.set_can_focus(False)
             power_img = Gtk.Image.new_from_icon_name(
                 "system-shutdown-symbolic", Gtk.IconSize.MENU
@@ -1425,7 +1440,7 @@ def _create_start_menu_window(key_checker: _X11KeyChecker | None = None):
                 found.append((it, uri, path))
 
             if not found:
-                hint = Gtk.Label(label="Nenhum arquivo recente.")
+                hint = Gtk.Label(label=_t("Nenhum arquivo recente."))
                 hint.set_xalign(0.0)
                 hint.get_style_context().add_class("empty-hint")
                 self._recent_grid.attach(hint, 0, 0, 2, 1)
@@ -1916,21 +1931,21 @@ def _create_start_menu_window(key_checker: _X11KeyChecker | None = None):
         def _on_power_clicked(self, button) -> None:
             menu = Gtk.Menu()
 
-            lock_item = Gtk.MenuItem(label="Bloquear")
+            lock_item = Gtk.MenuItem(label=_t("Bloquear"))
             lock_item.connect("activate", lambda *_: self._power_action("lock"))
             menu.append(lock_item)
 
-            suspend_item = Gtk.MenuItem(label="Suspender")
+            suspend_item = Gtk.MenuItem(label=_t("Suspender"))
             suspend_item.connect("activate", lambda *_: self._power_action("suspend"))
             menu.append(suspend_item)
 
             menu.append(Gtk.SeparatorMenuItem())
 
-            reboot_item = Gtk.MenuItem(label="Reiniciar")
+            reboot_item = Gtk.MenuItem(label=_t("Reiniciar"))
             reboot_item.connect("activate", lambda *_: self._confirm_power("reboot"))
             menu.append(reboot_item)
 
-            off_item = Gtk.MenuItem(label="Desligar")
+            off_item = Gtk.MenuItem(label=_t("Desligar"))
             off_item.connect("activate", lambda *_: self._confirm_power("poweroff"))
             menu.append(off_item)
 
@@ -1942,13 +1957,13 @@ def _create_start_menu_window(key_checker: _X11KeyChecker | None = None):
 
         def _confirm_power(self, action: str) -> None:
             if action == "reboot":
-                title = "Reiniciar o computador?"
-                detail = "Os programas abertos serão encerrados."
-                confirm_label = "Reiniciar"
+                title = _t("Reiniciar o computador?")
+                detail = _t("Os programas abertos serão encerrados.")
+                confirm_label = _t("Reiniciar")
             else:
-                title = "Desligar o computador?"
-                detail = "Os programas abertos serão encerrados."
-                confirm_label = "Desligar"
+                title = _t("Desligar o computador?")
+                detail = _t("Os programas abertos serão encerrados.")
+                confirm_label = _t("Desligar")
 
             self._dialog_open = True
             dlg = Gtk.MessageDialog(

@@ -13,6 +13,21 @@ import shutil
 import signal
 import subprocess
 import sys
+
+_i18n_dirs = (
+    os.environ.get("WIN11_LIB"),
+    os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "settings-lib")),
+    os.path.expanduser("~/.local/share/win11-settings"),
+)
+for _d in _i18n_dirs:
+    if _d and os.path.isfile(os.path.join(_d, "i18n.py")) and _d not in sys.path:
+        sys.path.insert(0, _d)
+        break
+try:
+    from i18n import t as _t
+except ImportError:
+    def _t(texto):
+        return texto
 import tempfile
 import time
 
@@ -1762,7 +1777,7 @@ class TaskManagerWindow(Gtk.ApplicationWindow):
     DC_CMD = 11
 
     def __init__(self, app: Gtk.Application, start_page: str = "processos", bench: bool = False) -> None:
-        super().__init__(application=app, title="Gerenciador de Tarefas")
+        super().__init__(application=app, title=_t("Gerenciador de Tarefas"))
         self.set_icon_name("org.xfce.taskmanager")
         self.set_default_size(860, 560)
         self.set_size_request(640, 420)
@@ -1868,7 +1883,7 @@ class TaskManagerWindow(Gtk.ApplicationWindow):
             ic = Gtk.Image.new_from_icon_name(icon_name, Gtk.IconSize.MENU)
             ic.set_pixel_size(16)
             hb.pack_start(ic, False, False, 0)
-            lb = Gtk.Label(label=label, xalign=0)
+            lb = Gtk.Label(label=_t(label), xalign=0)
             lb.set_line_wrap(True)
             lb.set_max_width_chars(22)
             hb.pack_start(lb, True, True, 0)
@@ -1890,18 +1905,18 @@ class TaskManagerWindow(Gtk.ApplicationWindow):
 
         # Topo: titulo, busca, "Executar nova tarefa"
         topbar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        self._title_lbl = Gtk.Label(label="Processos", xalign=0)
+        self._title_lbl = Gtk.Label(label=_t("Processos"), xalign=0)
         self._title_lbl.get_style_context().add_class("tm-page-title")
         topbar.pack_start(self._title_lbl, False, False, 2)
 
         self._search_entry = Gtk.SearchEntry()
         self._search_entry.get_style_context().add_class("tm-search")
-        self._search_entry.set_placeholder_text("Digite um nome ou PID para pesquisar")
+        self._search_entry.set_placeholder_text(_t("Digite um nome ou PID para pesquisar"))
         self._search_entry.set_hexpand(True)
         self._search_entry.connect("search-changed", self._on_search_changed)
         topbar.pack_start(self._search_entry, True, True, 8)
 
-        run_btn = Gtk.Button(label="Executar nova tarefa")
+        run_btn = Gtk.Button(label=_t("Executar nova tarefa"))
         run_btn.get_style_context().add_class("tm-btn")
         run_btn.connect("clicked", self._on_run_new_task)
         topbar.pack_end(run_btn, False, False, 0)
@@ -1932,13 +1947,13 @@ class TaskManagerWindow(Gtk.ApplicationWindow):
         self._status_lbl.get_style_context().add_class("tm-status-msg")
         self._footer_bar.pack_start(self._status_lbl, True, True, 4)
 
-        self._autostart_btn = Gtk.Button(label="Desabilitar")
+        self._autostart_btn = Gtk.Button(label=_t("Desabilitar"))
         self._autostart_btn.get_style_context().add_class("tm-btn")
         self._autostart_btn.set_sensitive(False)
         self._autostart_btn.connect("clicked", self._on_toggle_autostart)
         self._footer_bar.pack_end(self._autostart_btn, False, False, 0)
 
-        self._end_task_btn = Gtk.Button(label="Finalizar tarefa")
+        self._end_task_btn = Gtk.Button(label=_t("Finalizar tarefa"))
         self._end_task_btn.get_style_context().add_class("tm-btn")
         self._end_task_btn.set_sensitive(False)
         self._end_task_btn.connect("clicked", lambda *_: self._request_end_selected(force=False))
@@ -2004,7 +2019,7 @@ class TaskManagerWindow(Gtk.ApplicationWindow):
         self._proc_view.set_rules_hint(False)
 
         # Coluna Nome (icone 16 px + texto)
-        col_name = Gtk.TreeViewColumn("Nome")
+        col_name = Gtk.TreeViewColumn(_t("Nome"))
         col_name.set_resizable(True)
         col_name.set_expand(True)
         col_name.set_min_width(180)
@@ -2023,7 +2038,7 @@ class TaskManagerWindow(Gtk.ApplicationWindow):
         self._proc_view.append_column(col_name)
 
         # Coluna Status
-        col_st = Gtk.TreeViewColumn("Status")
+        col_st = Gtk.TreeViewColumn(_t("Status"))
         col_st.set_resizable(True)
         col_st.set_min_width(82)
         col_st.set_clickable(True)
@@ -2052,7 +2067,7 @@ class TaskManagerWindow(Gtk.ApplicationWindow):
         self._proc_view.append_column(col_cpu)
 
         # Coluna Memoria
-        mem_hdr, self._hdr_mem_lbl = self._make_metric_col_header("Memória")
+        mem_hdr, self._hdr_mem_lbl = self._make_metric_col_header(_t("Memória"))
         col_mem = Gtk.TreeViewColumn()
         col_mem.set_widget(mem_hdr)
         col_mem.set_min_width(88)
@@ -2069,7 +2084,7 @@ class TaskManagerWindow(Gtk.ApplicationWindow):
         self._proc_view.append_column(col_mem)
 
         # Coluna Disco
-        disk_hdr, self._hdr_disk_lbl = self._make_metric_col_header("Disco")
+        disk_hdr, self._hdr_disk_lbl = self._make_metric_col_header(_t("Disco"))
         col_disk = Gtk.TreeViewColumn()
         col_disk.set_widget(disk_hdr)
         col_disk.set_min_width(82)
@@ -2291,7 +2306,7 @@ class TaskManagerWindow(Gtk.ApplicationWindow):
         self._stack.set_visible_child_name(key)
 
         titles = {k: lbl for k, lbl, _ic in self._pages}
-        self._title_lbl.set_text(titles.get(key, "Processos"))
+        self._title_lbl.set_text(_t(titles.get(key, "Processos")))
 
         self._search_entry.set_visible(key in ("processos", "detalhes", "inicializacao"))
         self._end_task_btn.set_visible(key in ("processos", "detalhes"))
@@ -2463,8 +2478,8 @@ class TaskManagerWindow(Gtk.ApplicationWindow):
             self._refresh_detalhes(procs)
 
         self._status_lbl.set_text(
-            f"Processos: {self._sampler.proc_count}   •   CPU: {_fmt_pct(self._sampler.cpu_pct)}   •   "
-            f"Memória: {_fmt_pct(self._sampler.mem_pct)}"
+            f"{_t('Processos')}: {self._sampler.proc_count}   •   CPU: {_fmt_pct(self._sampler.cpu_pct)}   •   "
+            f"{_t('Memória')}: {_fmt_pct(self._sampler.mem_pct)}"
         )
 
     # --- Agrupamento e atualizacao no lugar de Processos ---
@@ -2747,9 +2762,9 @@ class TaskManagerWindow(Gtk.ApplicationWindow):
 
         groups = self._build_proc_groups(procs)
         labels = {
-            "__grp__:apps": f"Aplicativos ({len(groups['__grp__:apps'])})",
-            "__grp__:bg": f"Processos em segundo plano ({len(groups['__grp__:bg'])})",
-            "__grp__:sys": f"Processos do sistema ({len(groups['__grp__:sys'])})",
+            "__grp__:apps": f"{_t('Aplicativos')} ({len(groups['__grp__:apps'])})",
+            "__grp__:bg": f"{_t('Processos em segundo plano')} ({len(groups['__grp__:bg'])})",
+            "__grp__:sys": f"{_t('Processos do sistema')} ({len(groups['__grp__:sys'])})",
         }
         for gkey in ("__grp__:apps", "__grp__:bg", "__grp__:sys"):
             git = self._proc_grp_iters[gkey]
